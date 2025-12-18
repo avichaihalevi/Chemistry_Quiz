@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>שאלון הכנה למבחן בכימיה - כיתה ח'</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Assistant', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .option-card:hover:not(.disabled) {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        .correct {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #166534;
+        }
+        .incorrect {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b;
+        }
+        .disabled {
+            cursor: default;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+        <!-- Header -->
+        <div class="bg-blue-600 p-6 text-white text-center">
+            <h1 class="text-2xl md:text-3xl font-bold">הכנה למבחן בכימיה - כיתה ח'</h1>
+            <p class="mt-2 opacity-90">תרגול אינטראקטיבי: תהליכים, מבנה האטום והטבלה המחזורית</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-gray-200 h-2">
+            <div id="progress" class="bg-blue-400 h-2 transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <!-- Quiz Container -->
+        <div class="p-6 md:p-10">
+            <div id="quiz-screen">
+                <div class="flex justify-between items-center mb-6">
+                    <span id="question-counter" class="text-sm font-semibold text-gray-500">שאלה 1 מתוך 10</span>
+                    <span id="score-display" class="text-sm font-semibold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">ניקוד: 0</span>
+                </div>
+
+                <h2 id="question-text" class="text-xl font-bold text-gray-800 mb-8"></h2>
+
+                <div id="options-container" class="space-y-4">
+                    <!-- Options will be injected here -->
+                </div>
+
+                <div id="feedback-container" class="mt-8 hidden p-4 rounded-lg border">
+                    <p id="feedback-text" class="font-semibold"></p>
+                    <p id="rationale-text" class="mt-2 text-sm text-gray-600"></p>
+                    <button id="next-btn" class="mt-4 bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                        לשאלה הבאה
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Screen -->
+            <div id="result-screen" class="hidden text-center">
+                <div class="mb-6">
+                    <div id="result-emoji" class="text-6xl mb-4">🏆</div>
+                    <h2 class="text-3xl font-bold text-gray-800">כל הכבוד!</h2>
+                    <p class="text-xl text-gray-600 mt-2">סיימת את השאלון בהצלחה.</p>
+                </div>
+                <div class="bg-blue-50 p-6 rounded-xl mb-8">
+                    <p class="text-lg">הציון הסופי שלך:</p>
+                    <p id="final-score" class="text-5xl font-black text-blue-600 mt-2">0</p>
+                </div>
+                <button onclick="location.reload()" class="bg-blue-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-700 transition-transform active:scale-95">
+                    ניסיון חוזר
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "מהו ההבדל המרכזי בין תהליך פיזיקלי לתהליך כימי?",
+                options: [
+                    { text: "בתהליך פיזיקלי נוצרים חומרים חדשים, ובתהליך כימי לא.", isCorrect: false, rationale: "זהו תיאור הפוך; תהליך כימי הוא זה שבו נוצרים חומרים חדשים." },
+                    { text: "בתהליך כימי משתנה זהות החומר ונוצרים קשרים חדשים, ובתהליך פיזיקלי לא.", isCorrect: true, rationale: "בתהליך כימי יש ארגון מחדש של האטומים ליצירת מולקולות חדשות." },
+                    { text: "תהליך פיזיקלי תמיד פולט חום, ותהליך כימי תמיד סופג חום.", isCorrect: false, rationale: "שני סוגי התהליכים יכולים לפלוט או לספוג אנרגיה בצורת חום." },
+                    { text: "אין הבדל ביניהם, אלו שני שמות לאותו דבר.", isCorrect: false, rationale: "אלו הגדרות שונות לחלוטין המבחינות בין שינוי חיצוני לפנימי." }
+                ]
+            },
+            {
+                question: "באטום ניטרלי של מגנזיום (Mg), מספר האטומי הוא 12. כמה אלקטרונים יש לו?",
+                options: [
+                    { text: "24", isCorrect: false, rationale: "זהו בדרך כלל מספר המסה, לא מספר האלקטרונים." },
+                    { text: "10", isCorrect: false, rationale: "זהו מספר האלקטרונים ביון חיובי של מגנזיום, לא באטום הניטרלי." },
+                    { text: "12", isCorrect: true, rationale: "באטום ניטרלי, מספר האלקטרונים שווה למספר הפרוטונים (המספר האטומי)." },
+                    { text: "0", isCorrect: false, rationale: "כל אטום מכיל אלקטרונים בענן סביב הגרעין." }
+                ]
+            },
+            {
+                question: "כיצד נוצר יון חיובי?",
+                options: [
+                    { text: "כאשר אטום מקבל אלקטרונים נוספים.", isCorrect: false, rationale: "הוספת אלקטרונים (מטען שלילי) תהפוך את האטום לשלילי." },
+                    { text: "כאשר אטום מאבד אלקטרונים.", isCorrect: true, rationale: "אובדן מטען שלילי משאיר עודף של פרוטונים חיוביים בגרעין." },
+                    { text: "כאשר אטום מאבד פרוטונים מהגרעין.", isCorrect: false, rationale: "מספר הפרוטונים קובע את זהות היסוד; שינוי בהם יהפוך את האטום ליסוד אחר." },
+                    { text: "כאשר אטום מקבל נויטרונים.", isCorrect: false, rationale: "הנויטרונים הם ניטרליים ואינם משפיעים על המטען החשמלי." }
+                ]
+            },
+            {
+                question: "במולקולה H₂SO₄, כמה אטומי חמצן (O) קיימים?",
+                options: [
+                    { text: "1", isCorrect: false, rationale: "המספר מימין ל-O הוא 4." },
+                    { text: "2", isCorrect: false, rationale: "2 הוא מספר אטומי המימן (H)." },
+                    { text: "4", isCorrect: true, rationale: "המספר הקטן (האינדקס) מציין את מספר האטומים של היסוד שלפניו." },
+                    { text: "7", isCorrect: false, rationale: "זהו סך כל האטומים במולקולה." }
+                ]
+            },
+            {
+                question: "לפי מה מסודרים היסודות בטבלה המחזורית?",
+                options: [
+                    { text: "לפי סדר האותיות של שמם הלטיני.", isCorrect: false, rationale: "הסידור הוא מדעי-פיזיקלי ולא לפי שמות." },
+                    { text: "לפי המספר האטומי (מספר הפרוטונים).", isCorrect: true, rationale: "הטבלה מסודרת בסדר עולה של מספר אטומי." },
+                    { text: "לפי תאריך הגילוי של כל יסוד.", isCorrect: false, rationale: "היסודות התגלו בזמנים שונים ללא קשר למיקומם." },
+                    { text: "לפי מצב הצבירה שלהם בטמפרטורת החדר.", isCorrect: false, rationale: "זהו לא הקריטריון הראשי לסידור." }
+                ]
+            },
+            {
+                question: "איזה מהבאים הוא סימן המעיד על התרחשות תהליך כימי?",
+                options: [
+                    { text: "חומר שמשנה את צורתו לאחר קיפול.", isCorrect: false, rationale: "שינוי צורה הוא תהליך פיזיקלי בלבד." },
+                    { text: "קרח שנמס והופך למים נוזליים.", isCorrect: false, rationale: "שינוי מצב צבירה הוא תהליך פיזיקלי." },
+                    { text: "פליטת גז (בעבוע) בעת ערבוב שני חומרים.", isCorrect: true, rationale: "יצירת גז חדש שלא היה קיים קודם מעידה על שינוי במבנה החומר." },
+                    { text: "ערבוב של חול ומלח.", isCorrect: false, rationale: "זוהי תערובת פיזיקלית שניתן להפריד בקלות." }
+                ]
+            },
+            {
+                question: "מהו המטען החשמלי של גרעין האטום?",
+                options: [
+                    { text: "שלילי", isCorrect: false, rationale: "המטען השלילי נמצא באלקטרונים מסביב לגרעין." },
+                    { text: "חיובי", isCorrect: true, rationale: "הגרעין מכיל פרוטונים חיוביים ונויטרונים ניטרליים." },
+                    { text: "ניטרלי תמיד", isCorrect: false, rationale: "הפרוטונים הופכים את הגרעין עצמו לחיובי." },
+                    { text: "משתנה בין חיובי לשלילי.", isCorrect: false, rationale: "גרעין האטום נשאר חיובי תמיד." }
+                ]
+            },
+            {
+                question: "ליון של כלור יש 17 פרוטונים ו-18 אלקטרונים. מהו המטען שלו?",
+                options: [
+                    { text: "+1", isCorrect: false, rationale: "יש פחות פרוטונים מאלקטרונים." },
+                    { text: "-1", isCorrect: true, rationale: "יש אלקטרון אחד יותר מאשר פרוטונים (18 לעומת 17)." },
+                    { text: "0 (ניטרלי)", isCorrect: false, rationale: "המספרים אינם שווים." },
+                    { text: "-18", isCorrect: false, rationale: "המטען הוא ההפרש, לא סך האלקטרונים." }
+                ]
+            },
+            {
+                question: "היכן נמצאים רוב היסודות שהם 'מתכות' בטבלה המחזורית?",
+                options: [
+                    { text: "בצד ימין למעלה.", isCorrect: false, rationale: "אזור זה מאופיין בעיקר באל-מתכות." },
+                    { text: "במרכז ובצד שמאל של הטבלה.", isCorrect: true, rationale: "רוב היסודות בטבלה הם מתכות." },
+                    { text: "רק בשורה האחרונה.", isCorrect: false, rationale: "מתכות מופיעות לאורך רוב הטבלה." },
+                    { text: "הן מפוזרות באופן שווה בכל הטבלה.", isCorrect: false, rationale: "יש הפרדה ברורה בין האזורים." }
+                ]
+            },
+            {
+                question: "מה מייצגת האות השנייה (הקטנה) בסימול כימי של יסוד כמו He או Cl?",
+                options: [
+                    { text: "היא מציינת שיש שני אטומים במולקולה.", isCorrect: false, rationale: "מספר אטומים מסומן בספרה." },
+                    { text: "היא חלק בלתי נפרד מהסימול של אותו יסוד ספציפי.", isCorrect: true, rationale: "היא נועדה להבדיל בין יסודות בעלי אות ראשונה זהה." },
+                    { text: "היא מייצגת יסוד אחר שמחובר אליו.", isCorrect: false, rationale: "כל יסוד חדש מתחיל באות גדולה." },
+                    { text: "היא מציינת את מצב הצבירה של החומר.", isCorrect: false, rationale: "מצב צבירה מסומן בסוגריים קטנים." }
+                ]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let canAnswer = true;
+
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const counterDisplay = document.getElementById('question-counter');
+        const scoreDisplay = document.getElementById('score-display');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const feedbackText = document.getElementById('feedback-text');
+        const rationaleText = document.getElementById('rationale-text');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+
+        function loadQuestion() {
+            canAnswer = true;
+            feedbackContainer.classList.add('hidden');
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            questionText.textContent = currentQuestion.question;
+            counterDisplay.textContent = `שאלה ${currentQuestionIndex + 1} מתוך ${quizData.length}`;
+            progressBar.style.width = `${(currentQuestionIndex / quizData.length) * 100}%`;
+
+            optionsContainer.innerHTML = '';
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('div');
+                button.className = 'option-card border-2 border-gray-200 p-4 rounded-xl cursor-pointer transition-all duration-200 text-lg';
+                button.textContent = option.text;
+                button.onclick = () => selectOption(index, button);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function selectOption(index, element) {
+            if (!canAnswer) return;
+            canAnswer = false;
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = currentQuestion.options[index].isCorrect;
+
+            // Highlight chosen and correct
+            Array.from(optionsContainer.children).forEach((child, idx) => {
+                child.classList.add('disabled');
+                if (currentQuestion.options[idx].isCorrect) {
+                    child.classList.add('correct');
+                } else if (idx === index && !isCorrect) {
+                    child.classList.add('incorrect');
+                }
+            });
+
+            if (isCorrect) {
+                score += 10;
+                scoreDisplay.textContent = `ניקוד: ${score}`;
+                feedbackText.textContent = "נכון מאוד! 🎉";
+                feedbackText.className = "font-bold text-green-600";
+                feedbackContainer.classList.add('bg-green-50', 'border-green-200');
+                feedbackContainer.classList.remove('bg-red-50', 'border-red-200');
+            } else {
+                feedbackText.textContent = "לא בדיוק...";
+                feedbackText.className = "font-bold text-red-600";
+                feedbackContainer.classList.add('bg-red-50', 'border-red-200');
+                feedbackContainer.classList.remove('bg-green-50', 'border-green-200');
+            }
+
+            rationaleText.textContent = currentQuestion.options[index].rationale;
+            feedbackContainer.classList.remove('hidden');
+        }
+
+        nextBtn.onclick = () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        };
+
+        function showResults() {
+            progressBar.style.width = '100%';
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            document.getElementById('final-score').textContent = score;
+            
+            const emoji = document.getElementById('result-emoji');
+            if (score >= 90) emoji.textContent = "🌟";
+            else if (score >= 70) emoji.textContent = "💪";
+            else emoji.textContent = "📚";
+        }
+
+        // Initialize
+        loadQuestion();
+    </script>
+</body>
+</html>
